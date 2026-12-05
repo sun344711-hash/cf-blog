@@ -2,14 +2,13 @@
   "use strict";
 
   const config = window.SITE_CONFIG || {
-    title: "My Log",
+    title: "MY LOG",
     mark: "M",
-    badge: "Blog & Lab · 실험 중",
-    headline: "생각을 기록하고, 작은 웹 프로젝트를 실험하는 공간",
+    badge: "Blog & Lab · Cloudflare Pages",
+    headline: "생각을 기록하고, 프로젝트를 실험하다",
     description:
-      "아직 하나의 주제로 고정하지 않았습니다. 글도 쓰고, 떠오르는 아이디어는 실험실에 바로 띄워 테스트합니다.",
-    quickNote: "새 실험작은 labs/ 폴더에 추가하면 메인과 실험실 탭에 바로 연결됩니다.",
-    author: "My Log",
+      "도메인 없이 GitHub와 Cloudflare Pages로 운영하는 개인 블로그 & 실험실입니다.",
+    author: "MyLog",
     aboutMarkdown: "GitHub와 Cloudflare Pages 기반으로 운영하는 개인 블로그 & 실험실입니다.",
     links: []
   };
@@ -19,20 +18,70 @@
   });
 
   const labs = (window.LAB_PROJECTS || []).slice();
+  const liveLabsCount = labs.filter((l) => l.status !== "idea").length;
 
   const appEl = document.getElementById("app");
   const progressEl = document.getElementById("reading-progress");
-  const themeToggleBtn = document.getElementById("theme-toggle");
+
+  // Drawer DOM
+  const drawerEl = document.getElementById("profile-drawer");
+  const backdropEl = document.getElementById("drawer-backdrop");
+  const openDrawerBtn = document.getElementById("drawer-open-btn");
+  const closeDrawerBtn = document.getElementById("drawer-close-btn");
 
   let activeTag = "전체";
   let searchQuery = "";
   let activeLabStatus = "all";
+  let activeChartMode = "ALL";
+  let chatPage = 0;
 
   const STATUS_META = {
-    live: { label: "운영 중", cls: "live" },
-    beta: { label: "실험 중", cls: "beta" },
-    idea: { label: "아이디어", cls: "idea" }
+    live: { label: "LIVE", cls: "live" },
+    beta: { label: "BETA", cls: "beta" },
+    idea: { label: "IDEA", cls: "idea" }
   };
+
+  const CHART_DATA = {
+    ALL: {
+      badge: "↗ Live",
+      main: "v2.0",
+      sub: "CF PAGES · AUTO DEPLOY",
+      path: "M0,74 L36,68 L74,71 L112,56 L150,59 L188,42 L226,46 L264,24 L300,18",
+      area: "M0,74 L36,68 L74,71 L112,56 L150,59 L188,42 L226,46 L264,24 L300,18 L300,92 L0,92 Z"
+    },
+    LOG: {
+      badge: `${posts.length} Posts`,
+      main: `${posts.length}편`,
+      sub: "MARKDOWN WRITING LOG",
+      path: "M0,78 L50,70 L100,64 L150,52 L200,48 L250,34 L300,26",
+      area: "M0,78 L50,70 L100,64 L150,52 L200,48 L250,34 L300,26 L300,92 L0,92 Z"
+    },
+    LAB: {
+      badge: `${liveLabsCount} Active`,
+      main: `${liveLabsCount}개`,
+      sub: "STANDALONE WEB LABS",
+      path: "M0,80 L45,76 L95,62 L145,65 L195,40 L245,30 L300,14",
+      area: "M0,80 L45,76 L95,62 L145,65 L195,40 L245,30 L300,14 L300,92 L0,92 Z"
+    }
+  };
+
+  const CHAT_PAGES = [
+    [
+      "안녕! 여긴 글도 쓰고 작은 웹 프로젝트도 실험하는 공간이야.",
+      "우측 상단 프로필을 누르면 메뉴와 실험실로 바로 이동할 수 있어.",
+      "계속 업데이트 중! ✨"
+    ],
+    [
+      "labs/ 폴더에 새 프로젝트를 넣으면 메인 실험실에 자동으로 올라가.",
+      "지금은 테마 컬러 실험실이랑 집중 타이머가 켜져 있어!",
+      "다음 실험 아이디어는 뭐로 해볼까? 🧪"
+    ],
+    [
+      "GitHub에 push만 하면 Cloudflare Pages가 자동으로 배포해 줘.",
+      "라이트(웜 크림) 모드랑 다크 모드 둘 다 지원해!",
+      "마음에 드는 주제로 천천히 채워나가자."
+    ]
+  ];
 
   // ---------- Utilities ----------
   function escapeHtml(str) {
@@ -226,26 +275,93 @@
     return html.join("\n");
   }
 
-  // ---------- Theme ----------
-  function initTheme() {
-    const saved = localStorage.getItem("blog-theme");
-    const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-    const theme = saved || (prefersDark ? "dark" : "light");
+  // ---------- Theme Sync ----------
+  function applyTheme(theme) {
     document.documentElement.setAttribute("data-theme", theme);
-
-    themeToggleBtn.addEventListener("click", () => {
-      const current = document.documentElement.getAttribute("data-theme");
-      const next = current === "dark" ? "light" : "dark";
-      document.documentElement.setAttribute("data-theme", next);
-      localStorage.setItem("blog-theme", next);
+    localStorage.setItem("blog-theme", theme);
+    document.querySelectorAll("[data-theme-set]").forEach((btn) => {
+      btn.classList.toggle("active", btn.getAttribute("data-theme-set") === theme);
     });
+  }
+
+  function initTheme() {
+    const saved = localStorage.getItem("blog-theme") || "light";
+    applyTheme(saved);
+
+    document.querySelectorAll("[data-theme-set]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        applyTheme(btn.getAttribute("data-theme-set"));
+      });
+    });
+  }
+
+  // ---------- Floating Drawer ----------
+  function openDrawer() {
+    drawerEl.hidden = false;
+    backdropEl.hidden = false;
+    requestAnimationFrame(() => {
+      drawerEl.classList.add("open");
+      backdropEl.classList.add("open");
+    });
+    openDrawerBtn.setAttribute("aria-expanded", "true");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeDrawer() {
+    drawerEl.classList.remove("open");
+    backdropEl.classList.remove("open");
+    openDrawerBtn.setAttribute("aria-expanded", "false");
+    document.body.style.overflow = "";
+    setTimeout(() => {
+      if (!drawerEl.classList.contains("open")) {
+        drawerEl.hidden = true;
+        backdropEl.hidden = true;
+      }
+    }, 240);
+  }
+
+  function initDrawer() {
+    openDrawerBtn.addEventListener("click", openDrawer);
+    closeDrawerBtn.addEventListener("click", closeDrawer);
+    backdropEl.addEventListener("click", closeDrawer);
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && drawerEl.classList.contains("open")) {
+        closeDrawer();
+      }
+    });
+
+    drawerEl.querySelectorAll("a[href^='#/'], [data-drawer-close]").forEach((el) => {
+      el.addEventListener("click", closeDrawer);
+    });
+
+    const copyUrlBtn = document.getElementById("copy-site-url");
+    if (copyUrlBtn) {
+      copyUrlBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(window.location.href);
+          copyUrlBtn.title = "복사 완료!";
+          copyUrlBtn.style.background = "var(--gold)";
+          setTimeout(() => {
+            copyUrlBtn.title = "사이트 주소 복사";
+            copyUrlBtn.style.background = "";
+          }, 1200);
+        } catch {
+          // ignore clipboard errors
+        }
+      });
+    }
   }
 
   // ---------- Site Chrome ----------
   function initChrome() {
-    document.getElementById("brand-name").textContent = config.title;
-    document.getElementById("brand-mark").textContent = config.mark || config.title.charAt(0).toUpperCase();
-    document.getElementById("footer-text").textContent = `© ${new Date().getFullYear()} ${config.title}. Built with GitHub & Cloudflare.`;
+    const titleUpper = String(config.title || "MY LOG").toUpperCase();
+    document.getElementById("brand-name").textContent = titleUpper;
+    document.getElementById("profile-trigger-name").textContent = config.author || config.title;
+    document.getElementById("drawer-name").textContent = config.author || config.title;
+    document.getElementById("drawer-post-count").textContent = String(posts.length);
+    document.getElementById("drawer-lab-count").textContent = String(liveLabsCount);
+    document.getElementById("footer-text").textContent = `© ${new Date().getFullYear()} ${titleUpper} · GitHub & Cloudflare Pages`;
 
     const footerLinksEl = document.getElementById("footer-links");
     footerLinksEl.innerHTML = (config.links || [])
@@ -257,21 +373,24 @@
   }
 
   function setActiveNav(key) {
-    document.querySelectorAll(".nav-link").forEach((el) => {
+    document.querySelectorAll("[data-nav]").forEach((el) => {
       el.classList.toggle("active", el.getAttribute("data-nav") === key);
+    });
+    document.querySelectorAll("[data-drawer-nav]").forEach((el) => {
+      el.classList.toggle("active", el.getAttribute("data-drawer-nav") === key);
     });
   }
 
-  // ---------- Shared Components ----------
+  // ---------- Shared Lab Card ----------
   function renderLabCard(lab) {
     const meta = STATUS_META[lab.status] || STATUS_META.beta;
     const hasUrl = Boolean(lab.url);
-    const tagTag = hasUrl ? "a" : "div";
+    const tag = hasUrl ? "a" : "div";
     const hrefAttr = hasUrl ? ` href="${sanitizeUrl(lab.url)}"` : "";
-    const gradient = lab.gradient || "linear-gradient(135deg, #e0e7ff 0%, #f3e8ff 100%)";
+    const gradient = lab.gradient || "linear-gradient(135deg, #efe9d6 0%, #e4dec9 100%)";
 
     return `
-      <${tagTag}${hrefAttr} class="lab-card">
+      <${tag}${hrefAttr} class="lab-card">
         <div class="lab-preview" style="background: ${escapeHtml(gradient)};">
           <span class="lab-preview-icon" aria-hidden="true">${escapeHtml(lab.icon || "✦")}</span>
           <span class="lab-status ${meta.cls}">${meta.label}</span>
@@ -279,97 +398,195 @@
         <div class="lab-body">
           <div class="lab-title-row">
             <h3 class="lab-title">${escapeHtml(lab.title)}</h3>
-            <span class="lab-arrow" aria-hidden="true">${hasUrl ? "↗" : "·"}</span>
+            <span aria-hidden="true">${hasUrl ? "↗" : "·"}</span>
           </div>
           <p class="lab-desc">${escapeHtml(lab.description || "")}</p>
-          <div class="lab-footer">
-            <div class="post-tags">
-              ${(lab.tags || []).map((t) => `<span class="mini-tag">#${escapeHtml(t)}</span>`).join("")}
-            </div>
+          <div class="post-tags">
+            ${(lab.tags || []).map((t) => `<span class="mini-tag">#${escapeHtml(t)}</span>`).join("")}
           </div>
         </div>
-      </${tagTag}>
+      </${tag}>
     `;
   }
 
-  // ---------- Home View (Bento + Editorial Hub) ----------
+  // ---------- HOME VIEW (Persona 3-Column Bento Dashboard) ----------
+  function renderChartInner(mode) {
+    const data = CHART_DATA[mode] || CHART_DATA.ALL;
+    return `
+      <div class="card-mini-head">
+        <span>Activity</span>
+        <span class="delta-pill">${escapeHtml(data.badge)}</span>
+      </div>
+      <div class="activity-metric">
+        <div class="activity-main-val">
+          <span class="activity-dot">M</span>
+          <span>${escapeHtml(data.main)}</span>
+        </div>
+        <div class="activity-sub-val">${escapeHtml(data.sub)}</div>
+      </div>
+      <div class="sparkline-box">
+        <svg class="sparkline-svg" viewBox="0 0 300 92" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="sparkGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#98a8d6" stop-opacity="0.55" />
+              <stop offset="100%" stop-color="#98a8d6" stop-opacity="0.04" />
+            </linearGradient>
+          </defs>
+          <path d="${data.area}" fill="url(#sparkGrad)" />
+          <path d="${data.path}" fill="none" stroke="#5b6d9e" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" />
+        </svg>
+      </div>
+      <div class="range-tabs" id="chart-tabs">
+        ${["ALL", "LOG", "LAB"]
+          .map(
+            (key) =>
+              `<button type="button" class="range-tab${key === mode ? " active" : ""}" data-chart="${key}">${key}</button>`
+          )
+          .join("")}
+      </div>
+    `;
+  }
+
+  function renderChatInner(pageIdx) {
+    const msgs = CHAT_PAGES[pageIdx % CHAT_PAGES.length];
+    return `
+      <div class="chat-stack">
+        <div class="chat-row">
+          <img src="assets/avatar.jpg" alt="" class="chat-mini-avatar" />
+          <div class="chat-bubble">${escapeHtml(msgs[0])}</div>
+        </div>
+        <div class="chat-bubble indent">${escapeHtml(msgs[1])}</div>
+        <div class="chat-bubble indent" style="width: fit-content;">${escapeHtml(msgs[2])}</div>
+      </div>
+      <div class="chat-more-row">
+        <button type="button" class="chat-more-btn" id="chat-next-btn" title="다음 메모 보기">•••</button>
+      </div>
+    `;
+  }
+
   function renderHome() {
     setActiveNav("home");
     document.title = `${config.title} — 블로그 & 실험실`;
     progressEl.style.width = "0";
 
-    const liveLabsCount = labs.filter((l) => l.status !== "idea").length;
-    const featuredLabs = labs.slice(0, 2);
-    const recentPosts = posts.slice(0, 4);
+    const latestPost = posts[0];
+    const totalCount = posts.length + liveLabsCount;
+    const signalLabels = ["ON AIR · LAB", "CF PAGES LIVE", "NO SIGNAL"];
+    let signalIdx = 0;
 
     appEl.innerHTML = `
-      <section class="bento-hero">
-        <div class="bento-card hero-main">
-          <div>
-            <span class="status-pill">
-              <span class="status-dot" aria-hidden="true"></span>
-              ${escapeHtml(config.badge || "Blog & Lab · 실험 중")}
-            </span>
-            <h1 style="margin-top: 14px;">${escapeHtml(config.headline)}</h1>
-            <p>${escapeHtml(config.description)}</p>
+      <section class="persona-grid" aria-label="대시보드">
+        <!-- Column 1 (Left) -->
+        <div class="persona-col">
+          <div class="card card-gold-hero">
+            <span class="gold-deco gold-deco-left" aria-hidden="true"></span>
+            <span class="gold-deco gold-deco-right" aria-hidden="true"></span>
+            <div class="gold-stat-num">0${totalCount}</div>
+            <div class="gold-stat-sub">글 ${posts.length}편 · 실험 프로젝트 ${liveLabsCount}개</div>
+            <a href="#/posts" class="tactile-btn tactile-btn-cream">글 목록 둘러보기</a>
           </div>
-          <div class="hero-actions">
-            <a href="#/labs" class="btn btn-primary">실험실 둘러보기 →</a>
-            <a href="#/posts" class="btn btn-secondary">글 목록 보기</a>
+
+          <div class="card card-activity" id="activity-card">
+            ${renderChartInner(activeChartMode)}
+          </div>
+
+          <div class="card card-chat" id="chat-card">
+            ${renderChatInner(chatPage)}
           </div>
         </div>
 
-        <div class="hero-side">
-          <div class="stats-grid">
-            <a href="#/posts" class="stat-tile">
-              <span class="stat-label">작성한 글</span>
-              <div>
-                <div class="stat-value">${posts.length}</div>
-                <div class="stat-hint">Markdown 로그</div>
-              </div>
-            </a>
-            <a href="#/labs" class="stat-tile">
-              <span class="stat-label">실험 프로젝트</span>
-              <div>
-                <div class="stat-value">${liveLabsCount}</div>
-                <div class="stat-hint">독립 실행 가능</div>
-              </div>
-            </a>
+        <!-- Column 2 (Center) -->
+        <div class="persona-col">
+          <div class="card card-signal" id="signal-card" role="button" tabindex="0" title="클릭해서 상태 전환">
+            <div class="signal-bars" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <div class="signal-scan" aria-hidden="true"></div>
+            <span class="signal-pill" id="signal-pill">${signalLabels[0]}</span>
           </div>
 
-          <div class="quick-note-card">
-            <div class="quick-note-title">Architecture</div>
-            <p class="quick-note-text">${escapeHtml(
-              config.quickNote ||
-                "글과 디자인, 실험실 프로젝트가 분리되어 있어 언제든 디자인을 바꾸거나 새 프로젝트를 독립 폴더로 추가할 수 있습니다."
-            )}</p>
+          <div class="card card-folder">
+            <div class="card-mini-head">
+              <span>Lab Assets</span>
+              <a href="#/labs" title="실험실 열기">↗</a>
+            </div>
+            <div class="folder-stage">
+              <div class="folder-cards-fan">
+                <a href="#/posts" class="folder-mini-file f1">
+                  <span class="folder-mini-icon">📝</span>
+                  <span>Posts</span>
+                </a>
+                <a href="labs/theme-studio/index.html" class="folder-mini-file f2">
+                  <span class="folder-mini-icon">🎨</span>
+                  <span>Theme</span>
+                </a>
+                <a href="labs/focus-timer/index.html" class="folder-mini-file f3">
+                  <span class="folder-mini-icon">⏱️</span>
+                  <span>Timer</span>
+                </a>
+                <a href="#/about" class="folder-mini-file f4">
+                  <span class="folder-mini-icon">Aa</span>
+                  <span>About</span>
+                </a>
+              </div>
+              <div class="folder-front">labs/</div>
+            </div>
+            <a href="#/labs" class="tactile-btn tactile-btn-olive">실험실 전체 보기</a>
           </div>
+
+          <a href="#/posts" class="card card-interactive card-story-banner">
+            <img src="assets/hero-banner.jpg" alt="저녁 작업실 일러스트" class="story-bg" />
+            <div class="story-scrim" aria-hidden="true"></div>
+            <div class="story-content">
+              <span class="story-kicker">BLOG &amp; PLAYGROUND</span>
+              <h2>${escapeHtml(config.headline)}</h2>
+              <p>${escapeHtml(config.description)}</p>
+            </div>
+          </a>
+        </div>
+
+        <!-- Column 3 (Right) -->
+        <div class="persona-col persona-col-right">
+          ${
+            latestPost
+              ? `<a href="#/post/${encodeURIComponent(latestPost.slug)}" class="card card-interactive card-editorial-cover">
+                  <img src="assets/editorial-cover.jpg" alt="최신 글 커버 일러스트" class="cover-img" />
+                  <div class="cover-scrim" aria-hidden="true"></div>
+                  <div class="cover-top">
+                    <span class="cover-tag">LATEST LOG</span>
+                  </div>
+                  <div class="cover-bottom">
+                    <h3>${escapeHtml(latestPost.title)}</h3>
+                    <span>${formatDate(latestPost.date)} · ${estimateReadTime(latestPost.content)}</span>
+                  </div>
+                </a>`
+              : ""
+          }
+
+          <a href="#/labs" class="card card-interactive card-capsule">
+            <div class="card-mini-head" style="margin-bottom: 2px;">
+              <span>Capsule Lab</span>
+              <span>↗</span>
+            </div>
+            <div class="capsule-img-wrap">
+              <img src="assets/lab-capsule.jpg" alt="실험실 캡슐 일러스트" class="capsule-img" />
+            </div>
+            <div class="capsule-footer">
+              <span>🧪 × ${liveLabsCount} LIVE</span>
+              <span class="capsule-open-pill">열기 ↗</span>
+            </div>
+          </a>
         </div>
       </section>
 
       <section class="section-block">
         <div class="section-header">
-          <div>
-            <h2 class="section-title">실험실 · Featured Labs</h2>
-            <p class="section-subtitle">사이트 안에서 바로 실행해 볼 수 있는 작은 웹 프로젝트들</p>
-          </div>
-          <a href="#/labs" class="section-link">전체 실험실 (${labs.length}) →</a>
-        </div>
-        <div class="labs-grid">
-          ${featuredLabs.map(renderLabCard).join("")}
-        </div>
-      </section>
-
-      <section class="section-block">
-        <div class="section-header">
-          <div>
-            <h2 class="section-title">최근 글 · Writing</h2>
-            <p class="section-subtitle">생각, 기록, 실험 과정을 정리한 포스트</p>
-          </div>
-          <a href="#/posts" class="section-link">전체 글 (${posts.length}) →</a>
+          <h2 class="section-title">최근 글 · Recent Writing</h2>
+          <a href="#/posts" class="section-link">전체 보기 (${posts.length}) →</a>
         </div>
         <div class="editorial-list">
-          ${recentPosts
+          ${posts
+            .slice(0, 4)
             .map(
               (post) => `
                 <a href="#/post/${encodeURIComponent(post.slug)}" class="editorial-row">
@@ -386,10 +603,42 @@
       </section>
     `;
 
+    // Interactive Chart Tabs
+    const activityCard = document.getElementById("activity-card");
+    activityCard.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-chart]");
+      if (!btn) return;
+      activeChartMode = btn.getAttribute("data-chart");
+      activityCard.innerHTML = renderChartInner(activeChartMode);
+    });
+
+    // Interactive Chat Cycle
+    const chatCard = document.getElementById("chat-card");
+    chatCard.addEventListener("click", (e) => {
+      if (!e.target.closest("#chat-next-btn")) return;
+      chatPage = (chatPage + 1) % CHAT_PAGES.length;
+      chatCard.innerHTML = renderChatInner(chatPage);
+    });
+
+    // Interactive Retro Signal Card
+    const signalCard = document.getElementById("signal-card");
+    const signalPill = document.getElementById("signal-pill");
+    const toggleSignal = () => {
+      signalIdx = (signalIdx + 1) % signalLabels.length;
+      signalPill.textContent = signalLabels[signalIdx];
+    };
+    signalCard.addEventListener("click", toggleSignal);
+    signalCard.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        toggleSignal();
+      }
+    });
+
     window.scrollTo({ top: 0, behavior: "instant" });
   }
 
-  // ---------- Posts View ----------
+  // ---------- POSTS VIEW ----------
   function getAllTags() {
     const set = new Set(["전체"]);
     posts.forEach((p) => (p.tags || []).forEach((t) => set.add(t)));
@@ -448,51 +697,52 @@
 
   function renderPostsPage() {
     setActiveNav("posts");
-    document.title = `글 목록 — ${config.title}`;
+    document.title = `Writing — ${config.title}`;
     progressEl.style.width = "0";
 
     const tags = getAllTags();
 
     appEl.innerHTML = `
-      <header class="page-header">
-        <h1>글 목록</h1>
-        <p>주제에 구애받지 않고 쌓아가는 기록과 메모 (${posts.length}편)</p>
-      </header>
+      <div class="page-shell">
+        <header class="page-header">
+          <h1>Writing · 글 목록</h1>
+          <p>주제에 구애받지 않고 쌓아가는 기록과 메모 (${posts.length}편)</p>
+        </header>
 
-      <section class="controls" aria-label="글 검색 및 필터">
-        <div class="search-box">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="11" cy="11" r="8"></circle>
-            <path d="m21 21-4.3-4.3"></path>
-          </svg>
-          <input
-            type="search"
-            id="search-input"
-            class="search-input"
-            placeholder="제목, 내용, 태그로 글 검색..."
-            value="${escapeHtml(searchQuery)}"
-            aria-label="글 검색"
-          />
-        </div>
-        <div class="tag-bar" id="tag-bar">
-          ${tags
-            .map(
-              (tag) =>
-                `<button type="button" class="tag-pill${tag === activeTag ? " active" : ""}" data-tag="${escapeHtml(tag)}">${
-                  tag === "전체" ? "전체" : `#${escapeHtml(tag)}`
-                }</button>`
-            )
-            .join("")}
-        </div>
-      </section>
+        <section class="controls" aria-label="글 검색 및 필터">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </svg>
+            <input
+              type="search"
+              id="search-input"
+              class="search-input"
+              placeholder="제목, 내용, 태그로 글 검색..."
+              value="${escapeHtml(searchQuery)}"
+              aria-label="글 검색"
+            />
+          </div>
+          <div class="tag-bar" id="tag-bar">
+            ${tags
+              .map(
+                (tag) =>
+                  `<button type="button" class="tag-pill${tag === activeTag ? " active" : ""}" data-tag="${escapeHtml(tag)}">${
+                    tag === "전체" ? "전체" : `#${escapeHtml(tag)}`
+                  }</button>`
+              )
+              .join("")}
+          </div>
+        </section>
 
-      <section id="post-list" class="post-list" aria-label="글 목록"></section>
+        <section id="post-list" class="post-list" aria-label="글 목록"></section>
+      </div>
     `;
 
     renderPostCards();
 
-    const searchInput = document.getElementById("search-input");
-    searchInput.addEventListener("input", (e) => {
+    document.getElementById("search-input").addEventListener("input", (e) => {
       searchQuery = e.target.value;
       renderPostCards();
     });
@@ -511,7 +761,7 @@
     window.scrollTo({ top: 0, behavior: "instant" });
   }
 
-  // ---------- Labs View ----------
+  // ---------- LABS VIEW ----------
   function renderLabCardsGrid() {
     const gridEl = document.getElementById("labs-grid-list");
     if (!gridEl) return;
@@ -534,40 +784,42 @@
 
   function renderLabsPage() {
     setActiveNav("labs");
-    document.title = `실험실 — ${config.title}`;
+    document.title = `Labs — ${config.title}`;
     progressEl.style.width = "0";
 
     const filters = [
       { key: "all", label: "전체" },
-      { key: "live", label: "운영 중" },
-      { key: "beta", label: "실험 중" },
-      { key: "idea", label: "아이디어" }
+      { key: "live", label: "LIVE" },
+      { key: "beta", label: "BETA" },
+      { key: "idea", label: "IDEA" }
     ];
 
     appEl.innerHTML = `
-      <header class="page-header">
-        <h1>실험실 · Lab</h1>
-        <p>작은 웹 도구, 디자인 테스트, 인터랙티브 프로젝트를 자유롭게 올려두고 시험하는 공간입니다.</p>
-      </header>
+      <div class="page-shell">
+        <header class="page-header">
+          <h1>Labs · 실험실</h1>
+          <p>작은 웹 도구, 디자인 테스트, 인터랙티브 프로젝트를 독립 폴더로 올려두고 자유롭게 시험하는 공간입니다.</p>
+        </header>
 
-      <div class="tag-bar" id="lab-filter-bar" style="margin-bottom: 22px;">
-        ${filters
-          .map(
-            (f) =>
-              `<button type="button" class="tag-pill${f.key === activeLabStatus ? " active" : ""}" data-status="${f.key}">${f.label}</button>`
-          )
-          .join("")}
-      </div>
-
-      <section id="labs-grid-list" class="labs-grid" aria-label="실험실 프로젝트 목록"></section>
-
-      <aside class="lab-guide-box">
-        <div>
-          <h3>새 실험 프로젝트 추가하는 방법</h3>
-          <p><code>labs/프로젝트명/index.html</code> 폴더를 만들고 <code>labs/labs.js</code>에 항목 하나만 추가하면 바로 배포됩니다.</p>
+        <div class="tag-bar" id="lab-filter-bar" style="margin-bottom: 20px;">
+          ${filters
+            .map(
+              (f) =>
+                `<button type="button" class="tag-pill${f.key === activeLabStatus ? " active" : ""}" data-status="${f.key}">${f.label}</button>`
+            )
+            .join("")}
         </div>
-        <a href="#/post/welcome-to-my-blog" class="btn btn-secondary">가이드 보기</a>
-      </aside>
+
+        <section id="labs-grid-list" class="labs-grid" aria-label="실험실 프로젝트 목록"></section>
+
+        <aside class="lab-guide-box">
+          <div>
+            <h3>새 실험 프로젝트 추가하는 방법</h3>
+            <p><code>labs/프로젝트명/index.html</code> 폴더를 만들고 <code>labs/labs.js</code>에 항목 하나만 추가하면 바로 배포됩니다.</p>
+          </div>
+          <a href="#/post/welcome-to-my-blog" class="tactile-btn tactile-btn-olive" style="width: auto; padding: 9px 18px;">가이드 보기</a>
+        </aside>
+      </div>
     `;
 
     renderLabCardsGrid();
@@ -586,16 +838,18 @@
     window.scrollTo({ top: 0, behavior: "instant" });
   }
 
-  // ---------- Post Detail View ----------
+  // ---------- POST DETAIL VIEW ----------
   function renderPost(slug) {
     setActiveNav("posts");
     const index = posts.findIndex((p) => p.slug === slug);
     if (index === -1) {
       appEl.innerHTML = `
-        <div class="empty-state">
-          <h2>글을 찾을 수 없습니다</h2>
-          <p>요청한 주소의 글이 삭제되었거나 존재하지 않습니다.</p>
-          <p><a href="#/posts" class="back-link">← 글 목록으로 돌아가기</a></p>
+        <div class="page-shell">
+          <div class="empty-state">
+            <h2>글을 찾을 수 없습니다</h2>
+            <p>요청한 주소의 글이 삭제되었거나 존재하지 않습니다.</p>
+            <p><a href="#/posts" class="back-link">← 글 목록으로 돌아가기</a></p>
+          </div>
         </div>
       `;
       return;
@@ -659,9 +913,7 @@
         try {
           await navigator.clipboard.writeText(codeEl.textContent);
           btn.textContent = "복사됨!";
-          setTimeout(() => {
-            btn.textContent = "복사";
-          }, 1500);
+          setTimeout(() => (btn.textContent = "복사"), 1500);
         } catch {
           btn.textContent = "복사 실패";
         }
@@ -672,19 +924,25 @@
     updateReadingProgress();
   }
 
-  // ---------- About View ----------
+  // ---------- ABOUT VIEW ----------
   function renderAbout() {
     setActiveNav("about");
-    document.title = `소개 — ${config.title}`;
+    document.title = `About — ${config.title}`;
     progressEl.style.width = "0";
 
     appEl.innerHTML = `
-      <section class="about-card">
-        <h1>소개</h1>
+      <div class="article-wrap">
+        <div style="display:flex; align-items:center; gap:18px; margin-bottom:24px; flex-wrap:wrap;">
+          <img src="assets/avatar.jpg" alt="프로필 아바타" style="width:76px; height:76px; border-radius:14px; border:1.5px solid #1c1a16; object-fit:cover;" />
+          <div>
+            <h1 style="margin:0 0 4px; font-size:1.7rem; letter-spacing:-0.02em;">About ${escapeHtml(config.title)}</h1>
+            <div style="font-family:var(--font-mono); font-size:0.82rem; color:var(--text-muted);">cf-blog-3tg.pages.dev · GitHub + Cloudflare Pages</div>
+          </div>
+        </div>
         <div class="prose">
           ${renderMarkdown(config.aboutMarkdown)}
         </div>
-      </section>
+      </div>
     `;
     window.scrollTo({ top: 0, behavior: "instant" });
   }
@@ -733,6 +991,7 @@
   window.addEventListener("scroll", updateReadingProgress, { passive: true });
 
   initTheme();
+  initDrawer();
   initChrome();
   router();
 })();

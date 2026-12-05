@@ -13,7 +13,7 @@ window.LAB_PROJECTS = [
     status: "live",
     tags: ["디자인", "CSS", "도구"],
     icon: "🎨",
-    gradient: "linear-gradient(135deg, #dbeafe 0%, #ede9fe 55%, #fae8ff 100%)",
+    gradient: "linear-gradient(135deg, #f5e2a8 0%, #e7ddb8 55%, #d6dcc0 100%)",
     url: "labs/theme-studio/index.html"
   },
   {
@@ -24,7 +24,7 @@ window.LAB_PROJECTS = [
     status: "beta",
     tags: ["생산성", "타이머", "인터랙션"],
     icon: "⏱️",
-    gradient: "linear-gradient(135deg, #d1fae5 0%, #cffafe 55%, #e0f2fe 100%)",
+    gradient: "linear-gradient(135deg, #d7dfc2 0%, #dbe0ec 55%, #ece5d0 100%)",
     url: "labs/focus-timer/index.html"
   },
   {
@@ -35,7 +35,7 @@ window.LAB_PROJECTS = [
     status: "idea",
     tags: ["아이디어", "확장예정"],
     icon: "🧪",
-    gradient: "linear-gradient(135deg, #fef3c7 0%, #ffedd5 55%, #fce7f3 100%)",
+    gradient: "linear-gradient(135deg, #e7d8c9 0%, #f3e4c3 55%, #e2d9e8 100%)",
     url: ""
   }
 ];
