@@ -2,6 +2,7 @@ import {
   OAUTH_STATE_COOKIE_NAME,
   buildCookieHeader,
   buildGoogleOAuthUrl,
+  cleanEnv,
   generateRandomState
 } from "../../_studio/auth.js";
 
@@ -9,14 +10,19 @@ const ADMIN_UI_PATH = "/studio-m9x4k/";
 
 export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
-  if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET || !env.SESSION_SECRET || !env.ADMIN_EMAIL) {
+  const clientId = cleanEnv(env?.GOOGLE_CLIENT_ID);
+  const clientSecret = cleanEnv(env?.GOOGLE_CLIENT_SECRET);
+  const sessionSecret = cleanEnv(env?.SESSION_SECRET);
+  const adminEmail = cleanEnv(env?.ADMIN_EMAIL);
+
+  if (!clientId || !clientSecret || !sessionSecret || !adminEmail) {
     return Response.redirect(`${url.origin}${ADMIN_UI_PATH}?auth_error=not_configured`, 302);
   }
 
   const state = generateRandomState();
   const redirectUri = `${url.origin}/api/auth/callback`;
   const authUrl = buildGoogleOAuthUrl({
-    clientId: env.GOOGLE_CLIENT_ID,
+    clientId,
     redirectUri,
     state
   });

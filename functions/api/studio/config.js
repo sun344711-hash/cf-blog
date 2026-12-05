@@ -11,8 +11,8 @@ export async function onRequestGet({ env }) {
     JSON.stringify({
       ok: true,
       source,
-      storage: { kind: storage.kind, persistent: storage.persistent },
-      geminiKeyConfigured: Boolean(env?.GEMINI_API_KEY),
+      storage: { kind: storage.kind, persistent: storage.persistent, label: storage.label },
+      geminiKeyConfigured: Boolean(String(env?.GEMINI_API_KEY || "").trim()),
       config,
       rawYaml,
       budget

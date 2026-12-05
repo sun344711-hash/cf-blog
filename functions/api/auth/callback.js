@@ -2,6 +2,7 @@ import {
   OAUTH_STATE_COOKIE_NAME,
   SESSION_COOKIE_NAME,
   buildCookieHeader,
+  cleanEnv,
   exchangeGoogleCode,
   isAllowedAdminEmail,
   parseCookies,
@@ -44,16 +45,16 @@ export async function onRequestGet({ request, env }) {
     const redirectUri = `${url.origin}/api/auth/callback`;
     const user = await exchangeGoogleCode({
       code,
-      clientId: env.GOOGLE_CLIENT_ID,
-      clientSecret: env.GOOGLE_CLIENT_SECRET,
+      clientId: cleanEnv(env?.GOOGLE_CLIENT_ID),
+      clientSecret: cleanEnv(env?.GOOGLE_CLIENT_SECRET),
       redirectUri
     });
 
-    if (!isAllowedAdminEmail(user.email, env.ADMIN_EMAIL)) {
+    if (!isAllowedAdminEmail(user.email, env?.ADMIN_EMAIL)) {
       return failRedirect("forbidden_account");
     }
 
-    const token = await signSessionToken(user, env.SESSION_SECRET);
+    const token = await signSessionToken(user, cleanEnv(env?.SESSION_SECRET));
     const headers = new Headers({
       Location: `${url.origin}${ADMIN_UI_PATH}`,
       "Cache-Control": "no-store"
@@ -62,7 +63,8 @@ export async function onRequestGet({ request, env }) {
     headers.append("Set-Cookie", buildCookieHeader(SESSION_COOKIE_NAME, token, { secure: isHttps }));
 
     return new Response(null, { status: 302, headers });
-  } catch {
-    return failRedirect("exchange_failed");
+  } catch (err) {
+    const safeCode = typeof err?.code === "string" ? err.code : "exchange_failed";
+    return failRedirect(safeCode);
   }
 }

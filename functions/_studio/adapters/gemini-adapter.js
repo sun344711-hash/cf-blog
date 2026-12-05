@@ -19,7 +19,7 @@ function base64ToBytes(b64) {
 export class GeminiImageAdapter {
   constructor({ apiKey, config, fetchImpl = fetch }) {
     this.provider = "gemini";
-    this.apiKey = apiKey;
+    this.apiKey = String(apiKey || "").trim();
     this.config = config;
     this.fetchImpl = fetchImpl;
   }

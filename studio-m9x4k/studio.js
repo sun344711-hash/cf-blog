@@ -29,7 +29,14 @@
     oauth_cancelled: "Google 로그인이 취소되었습니다.",
     invalid_state: "로그인 보안 상태 검증에 실패했습니다. 다시 시도해 주세요.",
     forbidden_account: "허용되지 않은 Google 계정입니다. 관리자 계정으로만 접속할 수 있습니다.",
-    exchange_failed: "Google 인증 토큰 교환 중 오류가 발생했습니다. Redirect URI 설정을 확인해 주세요."
+    google_invalid_client:
+      "GOOGLE_CLIENT_ID 또는 GOOGLE_CLIENT_SECRET 값이 일치하지 않습니다. Cloudflare 시크릿 값을 다시 확인해 주세요.",
+    google_redirect_uri_mismatch:
+      "Google Cloud Console의 승인된 리디렉션 URI가 https://cf-blog-3tg.pages.dev/api/auth/callback 과 정확히 일치하는지 확인해 주세요.",
+    google_invalid_grant: "인증 코드가 만료되었거나 이미 사용되었습니다. 다시 로그인해 주세요.",
+    userinfo_failed: "Google 계정 정보를 가져오지 못했습니다. 잠시 후 다시 시도해 주세요.",
+    email_unverified: "이메일 인증이 완료된 Google 계정만 사용할 수 있습니다.",
+    exchange_failed: "Google 인증 토큰 교환 중 오류가 발생했습니다. OAuth 클라이언트 키와 리디렉션 URI를 확인해 주세요."
   };
 
   function renderAuthGate(me) {
@@ -65,8 +72,8 @@
             <span class="pill ${s.geminiKeyConfigured ? "pill-ok" : "pill-warn"}">${s.geminiKeyConfigured ? "READY" : "선택(Mock 가능)"}</span>
           </div>
           <div class="check-row">
-            <span>Cloudflare R2 영구 저장소 (STUDIO_BUCKET)</span>
-            <span class="pill ${s.r2BucketConfigured ? "pill-ok" : "pill-warn"}">${s.r2BucketConfigured ? "R2 연결됨" : "임시 메모리"}</span>
+            <span>영구 저장소 (Cloudflare R2 / KV)</span>
+            <span class="pill ${s.storagePersistent ? "pill-ok" : "pill-warn"}">${esc(s.storageLabel || (s.storagePersistent ? "연결됨" : "임시 메모리"))}</span>
           </div>
         </div>
       </section>
@@ -125,7 +132,7 @@
         </div>
         <div class="metric-card">
           <div class="metric-label">저장소 모드</div>
-          <div class="metric-value">${cfgData.storage.persistent ? "Cloudflare R2" : "메모리(임시)"}</div>
+          <div class="metric-value">${esc(cfgData.storage.label || (cfgData.storage.persistent ? "영구 저장소" : "메모리(임시)"))}</div>
         </div>
         <div class="metric-card">
           <div class="metric-label">이번 달 누적 API 비용</div>

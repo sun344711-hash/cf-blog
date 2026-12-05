@@ -13,11 +13,12 @@ import {
 import {
   SESSION_COOKIE_NAME,
   authenticateRequest,
+  exchangeGoogleCode,
   isAllowedAdminEmail,
   signSessionToken,
   verifySessionToken
 } from "../functions/_studio/auth.js";
-import { MemoryStorage } from "../functions/_studio/storage.js";
+import { KvStorage, MemoryStorage, getStorage } from "../functions/_studio/storage.js";
 import {
   appendLedgerEvent,
   checkMonthlyBudget,
@@ -319,4 +320,63 @@ test("5. 엔드포인트 통합 테스트: generate-test -> asset 조회 -> huma
   const { config } = await loadConfig(backing);
   const budget = await checkMonthlyBudget(backing, config, 25);
   assert.equal(budget.exceeded, true);
+});
+
+test("6. 짧은/공백 포함 시크릿 처리, OAuth 오류 진단, Cloudflare KV 영구 저장소 테스트", async () => {
+  // 짧은 SESSION_SECRET + 앞뒤 공백/줄바꿈도 SHA-256 키 유도로 정상 동작
+  const shortSecret = "  my-secret \n";
+  const tok = await signSessionToken({ email: " Sun344711@gmail.com \n" }, shortSecret);
+  const verified = await verifySessionToken(tok, "my-secret");
+  assert.equal(verified?.email, "sun344711@gmail.com");
+
+  // OAuth invalid_client 오류 코드 분리 확인
+  await assert.rejects(
+    () =>
+      exchangeGoogleCode({
+        code: "abc",
+        clientId: " id \n",
+        clientSecret: " bad ",
+        redirectUri: "https://cf-blog-3tg.pages.dev/api/auth/callback",
+        fetchImpl: async () =>
+          new Response(JSON.stringify({ error: "invalid_client" }), { status: 401 })
+      }),
+    (err) => err.code === "google_invalid_client"
+  );
+
+  // 가짜 Cloudflare KV 네임스페이스 테스트
+  const kvMap = new Map();
+  const fakeKv = {
+    async get(k, opts) {
+      const e = kvMap.get(k);
+      if (!e) return null;
+      return opts?.type === "text" ? String(e.value) : e.value;
+    },
+    async getWithMetadata(k) {
+      const e = kvMap.get(k);
+      if (!e) return { value: null, metadata: null };
+      return { value: e.value, metadata: e.metadata };
+    },
+    async put(k, val, opts) {
+      kvMap.set(k, { value: val, metadata: opts?.metadata || {} });
+    },
+    async list({ prefix }) {
+      const keys = Array.from(kvMap.keys())
+        .filter((k) => k.startsWith(prefix))
+        .map((name) => ({ name }));
+      return { keys, list_complete: true };
+    }
+  };
+
+  const kvStorage = getStorage({ STUDIO_KV: fakeKv });
+  assert.ok(kvStorage instanceof KvStorage);
+  assert.equal(kvStorage.persistent, true);
+  assert.equal(kvStorage.kind, "kv");
+
+  await kvStorage.putText("prompts/test.txt", "테스트 프롬프트");
+  assert.equal(await kvStorage.getText("prompts/test.txt"), "테스트 프롬프트");
+  await kvStorage.putBytes("series/demo/ep01/p01.png", new Uint8Array([1, 2, 3]), "image/png");
+  const got = await kvStorage.getBytes("series/demo/ep01/p01.png");
+  assert.equal(got.contentType, "image/png");
+  assert.deepEqual(Array.from(got.bytes), [1, 2, 3]);
+  assert.deepEqual(await kvStorage.listKeys("series/"), ["series/demo/ep01/p01.png"]);
 });

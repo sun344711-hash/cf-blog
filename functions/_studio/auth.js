@@ -1,7 +1,8 @@
 /**
  * Google OAuth 2.0 + HMAC-SHA256 HttpOnly 서명 세션 쿠키 인증 모듈
  * - 허용된 관리자 이메일(ADMIN_EMAIL) 외에는 절대 세션을 발급하지 않습니다.
- * - 모든 서명 비교는 상수 시간(constant-time)으로 수행합니다.
+ * - 시크릿 입력란의 앞뒤 공백/줄바꿈을 안전하게 제거(.trim())합니다.
+ * - SESSION_SECRET은 SHA-256으로 256비트 키를 유도하므로 어떤 길이의 비밀문구도 안전하게 동작합니다.
  */
 
 export const SESSION_COOKIE_NAME = "cf_studio_session";
@@ -10,6 +11,10 @@ const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 days
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
+
+export function cleanEnv(val) {
+  return String(val ?? "").trim();
+}
 
 function toBase64Url(bytes) {
   let binary = "";
@@ -39,12 +44,14 @@ function constantTimeEqual(a, b) {
 }
 
 async function hmacSign(message, secret) {
-  if (!secret || secret.length < 16) {
-    throw new Error("SESSION_SECRET must be set and at least 16 characters long");
+  const cleaned = cleanEnv(secret);
+  if (!cleaned) {
+    throw new Error("session_secret_missing");
   }
+  const keyMaterial = await crypto.subtle.digest("SHA-256", encoder.encode(cleaned));
   const key = await crypto.subtle.importKey(
     "raw",
-    encoder.encode(secret),
+    keyMaterial,
     { name: "HMAC", hash: "SHA-256" },
     false,
     ["sign"]
@@ -67,9 +74,10 @@ export function parseCookies(cookieHeader) {
 }
 
 export function isAllowedAdminEmail(email, adminEmailEnv) {
-  if (!email || !adminEmailEnv) return false;
-  const target = String(email).trim().toLowerCase();
-  const allowed = String(adminEmailEnv)
+  const target = cleanEnv(email).toLowerCase();
+  const allowedRaw = cleanEnv(adminEmailEnv);
+  if (!target || !allowedRaw) return false;
+  const allowed = allowedRaw
     .split(",")
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean);
@@ -78,7 +86,7 @@ export function isAllowedAdminEmail(email, adminEmailEnv) {
 
 export async function signSessionToken(user, secret, nowSec = Math.floor(Date.now() / 1000)) {
   const payload = {
-    email: String(user.email).toLowerCase(),
+    email: cleanEnv(user.email).toLowerCase(),
     name: user.name || user.email,
     picture: user.picture || "",
     iat: nowSec,
@@ -122,7 +130,9 @@ export async function verifySessionToken(token, secret, nowSec = Math.floor(Date
 }
 
 export async function authenticateRequest(request, env) {
-  if (!env?.SESSION_SECRET || !env?.ADMIN_EMAIL) {
+  const sessionSecret = cleanEnv(env?.SESSION_SECRET);
+  const adminEmail = cleanEnv(env?.ADMIN_EMAIL);
+  if (!sessionSecret || !adminEmail) {
     return {
       ok: false,
       status: 503,
@@ -134,11 +144,11 @@ export async function authenticateRequest(request, env) {
   if (!token) {
     return { ok: false, status: 401, error: "Google 로그인이 필요합니다." };
   }
-  const session = await verifySessionToken(token, env.SESSION_SECRET);
+  const session = await verifySessionToken(token, sessionSecret);
   if (!session) {
     return { ok: false, status: 401, error: "세션이 만료되었거나 유효하지 않습니다." };
   }
-  if (!isAllowedAdminEmail(session.email, env.ADMIN_EMAIL)) {
+  if (!isAllowedAdminEmail(session.email, adminEmail)) {
     return { ok: false, status: 403, error: "허용되지 않은 관리자 계정입니다." };
   }
   return { ok: true, status: 200, user: session };
@@ -164,8 +174,8 @@ export function buildCookieHeader(name, value, { maxAge = SESSION_TTL_SECONDS, s
 
 export function buildGoogleOAuthUrl({ clientId, redirectUri, state }) {
   const url = new URL("https://accounts.google.com/o/oauth2/v2/auth");
-  url.searchParams.set("client_id", clientId);
-  url.searchParams.set("redirect_uri", redirectUri);
+  url.searchParams.set("client_id", cleanEnv(clientId));
+  url.searchParams.set("redirect_uri", cleanEnv(redirectUri));
   url.searchParams.set("response_type", "code");
   url.searchParams.set("scope", "openid email profile");
   url.searchParams.set("state", state);
@@ -178,17 +188,28 @@ export async function exchangeGoogleCode({ code, clientId, clientSecret, redirec
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
-      code,
-      client_id: clientId,
-      client_secret: clientSecret,
-      redirect_uri: redirectUri,
+      code: cleanEnv(code),
+      client_id: cleanEnv(clientId),
+      client_secret: cleanEnv(clientSecret),
+      redirect_uri: cleanEnv(redirectUri),
       grant_type: "authorization_code"
     })
   });
 
   if (!tokenRes.ok) {
-    const detail = await tokenRes.text().catch(() => "");
-    throw new Error(`Google token exchange failed (${tokenRes.status}): ${detail.slice(0, 200)}`);
+    const errBody = await tokenRes.json().catch(() => ({}));
+    const oauthErr = String(errBody.error || "").toLowerCase();
+    const codeTag =
+      oauthErr === "invalid_client"
+        ? "google_invalid_client"
+        : oauthErr === "redirect_uri_mismatch"
+          ? "google_redirect_uri_mismatch"
+          : oauthErr === "invalid_grant"
+            ? "google_invalid_grant"
+            : `google_token_${tokenRes.status}`;
+    const err = new Error(errBody.error_description || `Google token exchange failed (${tokenRes.status})`);
+    err.code = codeTag;
+    throw err;
   }
 
   const tokenData = await tokenRes.json();
@@ -197,12 +218,16 @@ export async function exchangeGoogleCode({ code, clientId, clientSecret, redirec
   });
 
   if (!userRes.ok) {
-    throw new Error(`Google userinfo fetch failed (${userRes.status})`);
+    const err = new Error(`Google userinfo fetch failed (${userRes.status})`);
+    err.code = "userinfo_failed";
+    throw err;
   }
 
   const profile = await userRes.json();
   if (!profile.email || profile.email_verified !== true) {
-    throw new Error("이메일 인증이 완료된 Google 계정만 사용할 수 있습니다.");
+    const err = new Error("이메일 인증이 완료된 Google 계정만 사용할 수 있습니다.");
+    err.code = "email_unverified";
+    throw err;
   }
 
   return {
