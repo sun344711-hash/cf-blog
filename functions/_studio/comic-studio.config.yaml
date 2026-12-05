@@ -1,0 +1,35 @@
+# AI 만화 제작 파이프라인(comic-studio) 기본 설정
+# 모델명·후보 수·예산·출력 규격은 코드에 하드코딩하지 않고 이 파일에서 관리합니다.
+# 공식 문서 확인일: 2026-12-05 (https://ai.google.dev)
+
+studio:
+  default_provider: "mock"        # "mock" | "gemini" (기본값 mock으로 오과금 방지)
+  default_series: "demo"
+  default_episode: 1
+
+models:
+  image_primary: "gemini-nano-banana-2.1"
+  image_high_quality: "gemini-3-pro-image"
+  vision_review: "gemini-4-hydrogen"
+  max_reference_images: 14        # 2026-12-05 공식 문서 확인값
+
+generation:
+  candidates_per_panel: 3
+  max_concurrency: 2
+  max_auto_retries: 1
+  default_style: "깔끔한 선화, 셀 채색, 전체 이용가"
+  forbid_text_in_image: true
+
+budget:
+  monthly_limit_usd: 20.0
+  warn_threshold_ratio: 0.8
+  cost_gemini_nano_banana_2_1: 0.0336
+  cost_gemini_3_pro_image: 0.134
+
+export:
+  webtoon_width_px: 800
+  webtoon_max_slice_height_px: 12800
+  page_width_px: 1600
+  page_height_px: 2260
+  page_dpi: 300
+  primary_font: "Pretendard (SIL OFL 1.1)"

@@ -2,3 +2,7 @@
 Thumbs.db
 node_modules/
 .wrangler/
+.env
+.env.*
+.dev.vars
+.dev.vars.*

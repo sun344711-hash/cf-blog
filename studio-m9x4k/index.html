@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <title>Comic Studio Admin — MY LOG</title>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="studio.css" />
+</head>
+<body>
+  <header class="studio-topbar">
+    <div class="container topbar-inner">
+      <div class="brand-group">
+        <span class="brand-mark">CS</span>
+        <div>
+          <div class="brand-title">COMIC STUDIO</div>
+          <div class="brand-sub">Stage 1 · Private Admin Backstage</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions" id="topbar-actions">
+        <a href="/" class="chip-btn">← 블로그</a>
+        <button type="button" class="chip-btn" id="theme-toggle">테마</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="studio-root" class="container studio-main" aria-live="polite">
+    <div class="loading-box">인증 상태를 확인하는 중입니다...</div>
+  </main>
+
+  <script src="studio.js"></script>
+</body>
+</html>
