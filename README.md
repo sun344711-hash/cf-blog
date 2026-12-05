@@ -1,58 +1,33 @@
-# My Log — GitHub + Cloudflare 정적 블로그
+# My Log — GitHub + Cloudflare 블로그 & 실험실
 
-별도의 프레임워크 설치나 빌드 과정 없이 바로 실행하고, **GitHub + Cloudflare Pages**로 무료 배포할 수 있는 미니멀 정적 블로그 템플릿입니다.
+별도의 빌드 과정 없이 운영하고, 블로그 글과 다양한 실험 프로젝트를 함께 확장할 수 있는 **에디토리얼 + 벤토 그리드형 개인 허브**입니다.
+
+- **라이브 사이트**: https://cf-blog-3tg.pages.dev/
+- **GitHub 저장소**: https://github.com/sun344711-hash/cf-blog
 
 ## 폴더 구조
 
 ```text
 cf-blog/
-├── index.html        # 메인 페이지 구조
-├── styles.css        # 라이트/다크 모드 및 반응형 스타일
-├── app.js            # 마크다운 렌더러, 검색, 태그 필터, 라우터
+├── index.html              # 메인 셸 (홈 / 글 / 실험실 / 소개)
+├── styles.css              # 라이트/다크 모드 디자인 시스템 (디자인 교체 시 여기만 수정)
+├── app.js                  # 마크다운 렌더러, 검색, 필터, 라우터
 ├── posts/
-│   └── posts.js      # 블로그 설정(SITE_CONFIG) 및 글 목록(BLOG_POSTS)
-├── _headers          # Cloudflare Pages 보안 헤더 설정
-├── wrangler.jsonc    # Cloudflare Workers Static Assets용 선택 설정
+│   └── posts.js            # 블로그 설정(SITE_CONFIG) 및 글 목록(BLOG_POSTS)
+├── labs/
+│   ├── labs.js             # 실험실 프로젝트 카드 목록(LAB_PROJECTS)
+│   ├── theme-studio/       # 예시 프로젝트 1: 테마 컬러 실험실
+│   └── focus-timer/        # 예시 프로젝트 2: 미니 집중 타이머
+├── _headers                # Cloudflare Pages 보안 헤더
+├── wrangler.jsonc          # Cloudflare Workers Static Assets 선택 설정
 └── README.md
 ```
 
-## 1. 내 PC에서 바로 미리보기
+## 새 글 추가하기
+`posts/posts.js`의 `BLOG_POSTS` 배열에 새 글 객체를 추가하고 `git push` 하면 자동 배포됩니다.
 
-`index.html` 파일을 더블클릭해 브라우저(Chrome, Edge 등)로 열면 바로 확인할 수 있습니다.
-
-## 2. 블로그 이름 변경 & 새 글 작성
-
-`posts/posts.js` 파일 하나만 편집하면 됩니다.
-- `SITE_CONFIG`: 블로그 제목, 아이콘 글자, 메인 소개 문구, 소개 페이지 내용 변경
-- `BLOG_POSTS`: 새 글 객체 추가 (마크다운 문법 지원)
-
-## 3. GitHub에 올리기
-
-### 방법 A: 웹 브라우저에서 바로 업로드 (Git 설치 불필요)
-1. [GitHub](https://github.com)에서 새 저장소(예: `my-blog`)를 생성합니다.
-2. 저장소 화면의 **uploading an existing file** 링크를 클릭합니다.
-3. `cf-blog` 폴더 안의 파일들과 `posts` 폴더를 끌어다 놓고 **Commit changes**를 누릅니다.
-
-### 방법 B: Git 설치 후 터미널로 푸시
-```powershell
-winget install Git.Git
-```
-설치 후 새 터미널에서:
-```powershell
-git init
-git add .
-git commit -m "Initial blog setup"
-git branch -M main
-git remote add origin https://github.com/<내-아이디>/<저장소-이름>.git
-git push -u origin main
-```
-
-## 4. Cloudflare Pages에 무료 배포하기 (도메인 불필요)
-
-1. [Cloudflare 대시보드](https://dash.cloudflare.com) → **Workers & Pages** → **Create** → **Pages** → **Connect to Git**
-2. GitHub 저장소 선택
-3. 빌드 설정:
-   - **Framework preset**: `None`
-   - **Build command**: 비워둠
-   - **Build output directory**: `/` (또는 비워둠)
-4. **Save and Deploy** 클릭 → `https://<프로젝트명>.pages.dev` 무료 주소로 자동 배포됩니다.
+## 새 실험 프로젝트 추가하기
+1. `labs/<프로젝트명>/index.html` 폴더 및 파일 생성
+2. `labs/labs.js`의 `LAB_PROJECTS` 배열에 카드 정보 1개 추가
+3. `git add . && git commit -m "Add lab project" && git push`
+4. Cloudflare Pages가 자동 배포하여 `https://cf-blog-3tg.pages.dev/labs/<프로젝트명>/` 주소로 바로 열립니다.

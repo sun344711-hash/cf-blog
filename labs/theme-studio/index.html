@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>테마 컬러 실험실 — My Log Lab</title>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <style>
+    :root {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --subtle: #f3f4f6;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --demo-accent: #2563eb;
+      --demo-radius: 16px;
+      --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #090b10;
+      --surface: #11151f;
+      --subtle: #181e2c;
+      --text: #f3f4f6;
+      --muted: #94a3b8;
+      --border: #1f2737;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+    }
+
+    .topbar {
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      padding: 14px 20px;
+    }
+
+    .topbar-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .back-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .back-link:hover { color: var(--text); }
+
+    .toggle-btn {
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 36px 20px 64px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.75rem;
+      letter-spacing: -0.03em;
+    }
+
+    .subtitle {
+      margin: 0 0 28px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 20px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+    }
+
+    .control-group { margin-bottom: 20px; }
+    .control-group:last-child { margin-bottom: 0; }
+
+    label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .swatches {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .swatch {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.14s ease;
+    }
+    .swatch:hover { transform: scale(1.1); }
+    .swatch.active { border-color: var(--text); }
+
+    .color-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    input[type="color"] {
+      width: 42px;
+      height: 36px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: transparent;
+      cursor: pointer;
+      padding: 2px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--subtle);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+    }
+
+    input[type="range"] { width: 100%; accent-color: var(--demo-accent); }
+
+    /* Live Preview Card */
+    .preview-card {
+      border: 1px solid var(--border);
+      border-radius: var(--demo-radius);
+      padding: 24px;
+      background: var(--bg);
+      transition: border-radius 0.15s ease;
+    }
+
+    .preview-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--demo-accent);
+      background: color-mix(in srgb, var(--demo-accent) 14%, transparent);
+      margin-bottom: 12px;
+    }
+
+    .preview-card h2 {
+      margin: 0 0 8px;
+      font-size: 1.3rem;
+      letter-spacing: -0.02em;
+    }
+
+    .preview-card p {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .preview-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .preview-btn {
+      padding: 9px 16px;
+      border-radius: calc(var(--demo-radius) * 0.6);
+      font-size: 0.86rem;
+      font-weight: 600;
+      border: none;
+      background: var(--demo-accent);
+      color: #ffffff;
+      cursor: pointer;
+    }
+
+    .preview-btn-ghost {
+      padding: 9px 16px;
+      border-radius: calc(var(--demo-radius) * 0.6);
+      font-size: 0.86rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .contrast-box {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.85rem;
+    }
+
+    .contrast-badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.76rem;
+    }
+
+    .pass { background: rgba(16, 185, 129, 0.16); color: #10b981; }
+    .warn { background: rgba(245, 158, 11, 0.18); color: #d97706; }
+
+    .code-output {
+      margin-top: 16px;
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 14px;
+      border-radius: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      white-space: pre;
+      overflow-x: auto;
+    }
+
+    .copy-css-btn {
+      margin-top: 10px;
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--text);
+      color: var(--bg);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    @media (max-width: 720px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="../../#/labs" class="back-link">← My Log 실험실로 돌아가기</a>
+      <button type="button" class="toggle-btn" id="theme-btn">테마 전환</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <h1>🎨 테마 컬러 실험실</h1>
+    <p class="subtitle">블로그에 어울리는 포인트 컬러와 카드 곡률을 미리 조합해 보고 CSS 변수로 복사해 보세요.</p>
+
+    <div class="grid">
+      <section class="panel">
+        <div class="control-group">
+          <label>추천 프리셋</label>
+          <div class="swatches" id="swatches"></div>
+          <div class="color-row">
+            <input type="color" id="color-picker" value="#2563eb" aria-label="색상 선택" />
+            <input type="text" id="color-hex" value="#2563eb" aria-label="HEX 코드" />
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label>
+            <span>카드 모서리 둥글기</span>
+            <span id="radius-val">16px</span>
+          </label>
+          <input type="range" id="radius-range" min="4" max="28" value="16" />
+        </div>
+
+        <div class="contrast-box">
+          <span>흰 글자 버튼 명암비 (WCAG)</span>
+          <span id="contrast-badge" class="contrast-badge pass">5.17:1 · AA 통과</span>
+        </div>
+
+        <pre class="code-output" id="css-code"></pre>
+        <button type="button" class="copy-css-btn" id="copy-btn">CSS 변수 복사하기</button>
+      </section>
+
+      <section class="panel">
+        <div class="preview-card">
+          <span class="preview-badge">Lab Preview</span>
+          <h2>나만의 블로그 디자인 미리보기</h2>
+          <p>
+            선택한 포인트 컬러와 모서리 둥글기가 실제 블로그 카드와 버튼에 어떻게 보이는지 바로 확인할 수 있습니다.
+            마음에 드는 조합을 복사해서 <code>styles.css</code>에 붙여넣으면 바로 반영됩니다.
+          </p>
+          <div class="preview-actions">
+            <button type="button" class="preview-btn">주요 액션 버튼</button>
+            <button type="button" class="preview-btn-ghost">보조 버튼</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const presets = ["#2563eb", "#7c3aed", "#059669", "#e11d48", "#ea580c", "#0891b2", "#111827"];
+      const root = document.documentElement;
+      const savedTheme = localStorage.getItem("blog-theme") || "light";
+      root.setAttribute("data-theme", savedTheme);
+
+      document.getElementById("theme-btn").addEventListener("click", () => {
+        const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        root.setAttribute("data-theme", next);
+        localStorage.setItem("blog-theme", next);
+      });
+
+      const picker = document.getElementById("color-picker");
+      const hexInput = document.getElementById("color-hex");
+      const radiusRange = document.getElementById("radius-range");
+      const radiusVal = document.getElementById("radius-val");
+      const swatchesEl = document.getElementById("swatches");
+      const contrastEl = document.getElementById("contrast-badge");
+      const cssCodeEl = document.getElementById("css-code");
+      const copyBtn = document.getElementById("copy-btn");
+
+      function hexToRgb(hex) {
+        const clean = hex.replace("#", "");
+        if (clean.length !== 6) return { r: 37, g: 99, b: 235 };
+        return {
+          r: parseInt(clean.slice(0, 2), 16),
+          g: parseInt(clean.slice(2, 4), 16),
+          b: parseInt(clean.slice(4, 6), 16)
+        };
+      }
+
+      function luminance({ r, g, b }) {
+        const toLin = (v) => {
+          const s = v / 255;
+          return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+        };
+        return 0.2126 * toLin(r) + 0.7152 * toLin(g) + 0.0722 * toLin(b);
+      }
+
+      function contrastWithWhite(hex) {
+        const lum = luminance(hexToRgb(hex));
+        return (1.0 + 0.05) / (lum + 0.05);
+      }
+
+      function updateUI(hex, radius) {
+        const safeHex = /^#[0-9a-fA-F]{6}$/.test(hex) ? hex.toLowerCase() : "#2563eb";
+        root.style.setProperty("--demo-accent", safeHex);
+        root.style.setProperty("--demo-radius", radius + "px");
+        picker.value = safeHex;
+        hexInput.value = safeHex;
+        radiusVal.textContent = radius + "px";
+
+        const ratio = contrastWithWhite(safeHex);
+        const passed = ratio >= 4.5;
+        contrastEl.textContent = `${ratio.toFixed(2)}:1 · ${passed ? "AA 통과" : "다소 밝음"}`;
+        contrastEl.className = `contrast-badge ${passed ? "pass" : "warn"}`;
+
+        const { r, g, b } = hexToRgb(safeHex);
+        cssCodeEl.textContent =
+`:root {
+  --accent: ${safeHex};
+  --accent-soft: rgba(${r}, ${g}, ${b}, 0.10);
+  --radius-md: ${radius}px;
+}`;
+
+        swatchesEl.querySelectorAll(".swatch").forEach((s) => {
+          s.classList.toggle("active", s.dataset.color === safeHex);
+        });
+      }
+
+      swatchesEl.innerHTML = presets
+        .map((c) => `<button type="button" class="swatch" data-color="${c}" style="background:${c}" title="${c}"></button>`)
+        .join("");
+
+      swatchesEl.addEventListener("click", (e) => {
+        const btn = e.target.closest(".swatch");
+        if (!btn) return;
+        updateUI(btn.dataset.color, radiusRange.value);
+      });
+
+      picker.addEventListener("input", () => updateUI(picker.value, radiusRange.value));
+      hexInput.addEventListener("input", () => {
+        if (/^#[0-9a-fA-F]{6}$/.test(hexInput.value.trim())) {
+          updateUI(hexInput.value.trim(), radiusRange.value);
+        }
+      });
+      radiusRange.addEventListener("input", () => updateUI(picker.value, radiusRange.value));
+
+      copyBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(cssCodeEl.textContent);
+          copyBtn.textContent = "복사 완료!";
+          setTimeout(() => (copyBtn.textContent = "CSS 변수 복사하기"), 1500);
+        } catch {
+          copyBtn.textContent = "복사 실패";
+        }
+      });
+
+      updateUI("#2563eb", 16);
+    })();
+  </script>
+</body>
+</html>

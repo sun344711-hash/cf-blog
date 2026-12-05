@@ -4,23 +4,24 @@
 window.SITE_CONFIG = {
   title: "My Log",
   mark: "M",
-  badge: "GitHub + Cloudflare Pages",
-  headline: "생각과 기록을 자유롭게 남기는 공간",
+  badge: "Blog & Lab · Cloudflare Pages",
+  headline: "생각을 기록하고, 작은 웹 프로젝트를 실험하는 공간",
   description:
-    "아직 주제가 정해지지 않아도 괜찮습니다. 관심 가는 이야기, 일상, 메모부터 편하게 시작해 보세요.",
+    "아직 하나의 주제로 고정하지 않았습니다. 글도 쓰고, 떠오르는 아이디어는 실험실에 독립 프로젝트로 올려 자유롭게 테스트합니다.",
+  quickNote:
+    "글(posts/posts.js), 실험실(labs/), 디자인(styles.css)이 분리되어 있어 언제든 디자인을 갈아입히거나 새 프로젝트를 추가할 수 있습니다.",
   author: "My Log",
   aboutMarkdown: `
-안녕하세요! **GitHub**와 **Cloudflare Pages** 기반으로 만든 개인 정적 블로그입니다.
+안녕하세요! **GitHub**와 **Cloudflare Pages** 기반으로 만든 개인 블로그 & 실험실입니다.
 
-별도의 서버나 유료 도메인 없이도 빠르고 안정적으로 운영할 수 있도록 가볍게 구성했습니다.
+글만 쓰는 공간을 넘어, 다양한 웹 도구·디자인·미니 프로젝트를 사이트 안에서 직접 시험해 볼 수 있도록 확장성 있는 구조로 설계했습니다.
 
-### 이 블로그의 특징
-- **무료 호스팅**: Cloudflare Pages 기본 주소(\`*.pages.dev\`)로 도메인 없이 바로 공개 가능
-- **빌드 도구 불필요**: 순수 HTML / CSS / JavaScript로 만들어져 수정 즉시 반영
-- **마크다운 글쓰기**: \`posts/posts.js\`에 글을 추가하기만 하면 자동 목록 생성
-- **편의 기능**: 다크 모드, 실시간 검색, 태그 필터, 읽기 시간 표시, 코드 복사 버튼 지원
+### 이 사이트의 구조
+- **글 (Writing)**: \`posts/posts.js\`에 마크다운 글을 추가하면 자동으로 목록·검색·태그 필터에 반영됩니다.
+- **실험실 (Lab)**: \`labs/<프로젝트명>/index.html\` 폴더를 만들고 \`labs/labs.js\`에 등록하면 기존 블로그와 충돌 없이 독립된 미니 앱을 배포할 수 있습니다.
+- **유연한 디자인**: 데이터와 스타일(\`styles.css\`)이 분리되어 있어 나중에 주제가 정해지면 디자인만 얼마든지 바꿀 수 있습니다.
 
-> 나중에 블로그 주제가 정해지면 \`posts/posts.js\` 상단의 \`SITE_CONFIG\`에서 제목과 소개 문구만 바꾸면 됩니다.
+> 새로운 아이디어나 실험작이 생길 때마다 \`labs/\` 폴더에 하나씩 쌓아갈 예정입니다.
 `,
   links: [
     { label: "GitHub", url: "https://github.com/sun344711-hash/cf-blog" },
