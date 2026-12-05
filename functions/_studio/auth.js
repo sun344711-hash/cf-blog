@@ -183,8 +183,9 @@ export function buildGoogleOAuthUrl({ clientId, redirectUri, state }) {
   return url.toString();
 }
 
-export async function exchangeGoogleCode({ code, clientId, clientSecret, redirectUri, fetchImpl = fetch }) {
-  const tokenRes = await fetchImpl("https://oauth2.googleapis.com/token", {
+export async function exchangeGoogleCode({ code, clientId, clientSecret, redirectUri, fetchImpl }) {
+  const doFetch = fetchImpl || ((u, opts) => globalThis.fetch(u, opts));
+  const tokenRes = await doFetch("https://oauth2.googleapis.com/token", {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
@@ -213,7 +214,7 @@ export async function exchangeGoogleCode({ code, clientId, clientSecret, redirec
   }
 
   const tokenData = await tokenRes.json();
-  const userRes = await fetchImpl("https://openidconnect.googleapis.com/v1/userinfo", {
+  const userRes = await doFetch("https://openidconnect.googleapis.com/v1/userinfo", {
     headers: { Authorization: `Bearer ${tokenData.access_token}` }
   });
 

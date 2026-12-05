@@ -17,11 +17,11 @@ function base64ToBytes(b64) {
 }
 
 export class GeminiImageAdapter {
-  constructor({ apiKey, config, fetchImpl = fetch }) {
+  constructor({ apiKey, config, fetchImpl } = {}) {
     this.provider = "gemini";
     this.apiKey = String(apiKey || "").trim();
     this.config = config;
-    this.fetchImpl = fetchImpl;
+    this.fetchImpl = fetchImpl || null;
   }
 
   buildPayload(req) {
@@ -77,7 +77,11 @@ export class GeminiImageAdapter {
     )}:generateContent`;
     const payload = this.buildPayload(req);
 
-    const res = await this.fetchImpl(endpoint, {
+    const doFetch = this.fetchImpl
+      ? (u, opts) => this.fetchImpl(u, opts)
+      : (u, opts) => globalThis.fetch(u, opts);
+
+    const res = await doFetch(endpoint, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
