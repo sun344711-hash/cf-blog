@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>미니 집중 타이머 — My Log Lab</title>
+  <title>미니 집중 타이머 — 나의 기록</title>
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <style>
     :root {
@@ -206,7 +206,7 @@
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <a href="../../#/labs" class="back-link">← My Log 실험실로 돌아가기</a>
+      <a href="../../#/labs" class="back-link">← 나의 기록 실험실로 돌아가기</a>
       <button type="button" class="toggle-btn" id="theme-btn">테마 전환</button>
     </div>
   </header>
@@ -236,7 +236,7 @@
       </div>
 
       <div class="footer-meta">
-        완료한 세션: <strong id="sessions-count">0</strong>회 · 단축키: <code>Space</code> 시작/일시정지, <code>R</code> 초기화
+        완료한 세션: <strong id="sessions-count">0</strong>회 · 단축키: <code>스페이스바</code> 시작/일시정지, <code>R</code> 초기화
       </div>
     </section>
   </main>
@@ -283,7 +283,7 @@
         timeEl.textContent = text;
         const ratio = totalSeconds > 0 ? remaining / totalSeconds : 0;
         ring.style.strokeDashoffset = `${circumference * (1 - ratio)}`;
-        document.title = timerId ? `${text} · ${label} — My Log Lab` : "미니 집중 타이머 — My Log Lab";
+        document.title = timerId ? `${text} · ${label} — 나의 기록 실험실` : "미니 집중 타이머 — 나의 기록";
       }
 
       function pause() {

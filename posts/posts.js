@@ -24,8 +24,8 @@ window.SITE_CONFIG = {
 > 새로운 아이디어나 실험작이 생길 때마다 \`labs/\` 폴더에 하나씩 쌓아갈 예정입니다.
 `,
   links: [
-    { label: "GitHub", url: "https://github.com/sun344711-hash/cf-blog" },
-    { label: "Cloudflare Pages", url: "https://pages.cloudflare.com" }
+    { label: "깃허브", url: "https://github.com/sun344711-hash/cf-blog" },
+    { label: "클라우드플레어", url: "https://pages.cloudflare.com" }
   ]
 };
 

@@ -48,31 +48,31 @@
 
     rootEl.innerHTML = `
       <section class="gate-card">
-        <span class="gate-badge">PRIVATE ADMIN ONLY</span>
+        <span class="gate-badge">관리자 전용</span>
         <h1>AI 만화 제작 스튜디오</h1>
-        <p>관리자 전용 비밀 경로입니다. 서버에서 승인된 Google 계정으로 로그인해야 스튜디오와 API에 접근할 수 있습니다.</p>
+        <p>관리자 전용 비밀 경로입니다. 서버에서 승인된 구글 계정으로 로그인해야 스튜디오와 API에 접근할 수 있습니다.</p>
 
         ${errMsg ? `<div class="alert-box">${esc(errMsg)}</div>` : ""}
 
         <a href="/api/auth/login" class="tactile-btn btn-gold" ${readyForLogin ? "" : 'aria-disabled="true"'} id="google-login-btn">
-          Google 계정으로 관리자 로그인 →
+          구글 계정으로 관리자 로그인 →
         </a>
 
         <div class="status-checklist">
           <div class="check-row">
-            <span>Google OAuth 키 (CLIENT_ID / SECRET)</span>
-            <span class="pill ${s.googleOAuthConfigured ? "pill-ok" : "pill-miss"}">${s.googleOAuthConfigured ? "READY" : "미설정"}</span>
+            <span>구글 로그인 키 (CLIENT_ID / SECRET)</span>
+            <span class="pill ${s.googleOAuthConfigured ? "pill-ok" : "pill-miss"}">${s.googleOAuthConfigured ? "준비 완료" : "미설정"}</span>
           </div>
           <div class="check-row">
             <span>관리자 세션 &amp; 이메일 (ADMIN_EMAIL / SESSION_SECRET)</span>
-            <span class="pill ${s.sessionConfigured ? "pill-ok" : "pill-miss"}">${s.sessionConfigured ? "READY" : "미설정"}</span>
+            <span class="pill ${s.sessionConfigured ? "pill-ok" : "pill-miss"}">${s.sessionConfigured ? "준비 완료" : "미설정"}</span>
           </div>
           <div class="check-row">
-            <span>Gemini 유료 API 키 (GEMINI_API_KEY)</span>
-            <span class="pill ${s.geminiKeyConfigured ? "pill-ok" : "pill-warn"}">${s.geminiKeyConfigured ? "READY" : "선택(Mock 가능)"}</span>
+            <span>제미나이 유료 API 키 (GEMINI_API_KEY)</span>
+            <span class="pill ${s.geminiKeyConfigured ? "pill-ok" : "pill-warn"}">${s.geminiKeyConfigured ? "준비 완료" : "선택(테스트 가능)"}</span>
           </div>
           <div class="check-row">
-            <span>영구 저장소 (Cloudflare R2 / KV)</span>
+            <span>영구 저장소 (클라우드플레어 R2 / KV)</span>
             <span class="pill ${s.storagePersistent ? "pill-ok" : "pill-warn"}">${esc(s.storageLabel || (s.storagePersistent ? "연결됨" : "임시 메모리"))}</span>
           </div>
         </div>
@@ -139,8 +139,8 @@
           <div class="metric-value" id="budget-value">$${Number(budget.spentUsd).toFixed(4)} / $${budget.limitUsd}</div>
         </div>
         <div class="metric-card">
-          <div class="metric-label">Gemini 유료 키</div>
-          <div class="metric-value">${cfgData.geminiKeyConfigured ? "연결됨" : "미설정 (Mock 가능)"}</div>
+          <div class="metric-label">제미나이 유료 키</div>
+          <div class="metric-value">${cfgData.geminiKeyConfigured ? "연결됨" : "미설정 (테스트 가능)"}</div>
         </div>
       </section>
 
@@ -148,27 +148,27 @@
         <div>
           <section class="panel">
             <h2>1단계 검증 · 단일 이미지 생성 테스트</h2>
-            <p class="panel-desc">가짜 어댑터(무과금) 또는 Gemini 유료 API로 이미지 1장을 생성하고, 프롬프트 해시와 작업 기록(ledger.jsonl)을 자동 보존합니다.</p>
+            <p class="panel-desc">가짜 어댑터(무과금) 또는 제미나이 유료 API로 이미지 1장을 생성하고, 프롬프트 해시와 작업 기록을 자동 보존합니다.</p>
 
             <form id="gen-form">
               <div class="form-grid">
                 <div class="field">
-                  <label for="provider">이미지 어댑터</label>
+                  <label for="provider">이미지 생성 방식</label>
                   <select id="provider" name="provider">
-                    <option value="mock" selected>Mock (무과금 테스트 · $0)</option>
-                    <option value="gemini" ${cfgData.geminiKeyConfigured ? "" : "disabled"}>Gemini 유료 API${cfgData.geminiKeyConfigured ? "" : " (키 미설정)"}</option>
+                    <option value="mock" selected>테스트용 가짜 생성 (무과금 · $0)</option>
+                    <option value="gemini" ${cfgData.geminiKeyConfigured ? "" : "disabled"}>제미나이 유료 API${cfgData.geminiKeyConfigured ? "" : " (키 미설정)"}</option>
                   </select>
                 </div>
                 <div class="field">
-                  <label for="model">모델 (config 기반)</label>
+                  <label for="model">사용 모델 (설정 파일 기준)</label>
                   <select id="model" name="model">
-                    <option value="mock-png-v1">mock-png-v1</option>
+                    <option value="mock-png-v1">테스트 모델 (무과금)</option>
                     <option value="${esc(cfg.models.image_primary)}">${esc(cfg.models.image_primary)} (주력)</option>
                     <option value="${esc(cfg.models.image_high_quality)}">${esc(cfg.models.image_high_quality)} (고품질)</option>
                   </select>
                 </div>
                 <div class="field">
-                  <label for="panelId">컷 ID</label>
+                  <label for="panelId">컷 번호</label>
                   <input id="panelId" name="panelId" value="p01" />
                 </div>
               </div>
@@ -179,10 +179,10 @@
               </div>
 
               <div class="cost-notice" id="cost-notice">
-                예상 API 호출: <strong>1회</strong> · 예상 비용: <strong>$0 (Mock 무과금)</strong>
+                예상 API 호출: <strong>1회</strong> · 예상 비용: <strong>$0 (무과금 테스트)</strong>
               </div>
 
-              <button type="submit" class="tactile-btn btn-gold" id="gen-submit-btn">이미지 1장 생성 &amp; Ledger 기록</button>
+              <button type="submit" class="tactile-btn btn-gold" id="gen-submit-btn">이미지 1장 생성 &amp; 작업 기록 저장</button>
             </form>
 
             <div id="gen-feedback" style="margin-top: 12px;"></div>
@@ -190,7 +190,7 @@
           </section>
 
           <section class="panel">
-            <h2>comic-studio.config.yaml (읽기 전용)</h2>
+            <h2>스튜디오 설정 파일 (읽기 전용)</h2>
             <p class="panel-desc">모델명·참조 상한(${cfg.models.max_reference_images}장)·예산·출력 규격은 코드가 아닌 설정에서 로드됩니다.</p>
             <pre class="yaml-pre">${esc(cfgData.rawYaml)}</pre>
           </section>
@@ -199,7 +199,7 @@
         <div>
           <section class="panel">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-              <h2>작업 기록 (ledger.jsonl)</h2>
+              <h2>작업 기록 (자동 보존)</h2>
               <button type="button" class="chip-btn" id="refresh-ledger-btn">새로고침</button>
             </div>
             <p class="panel-desc" id="ledger-summary">
@@ -239,7 +239,7 @@
           <div class="ledger-item">
             <div class="ledger-item-top">
               <strong>${esc(ev.event)} ${ev.panel ? `(${esc(ev.panel)})` : ""}</strong>
-              <span class="pill ${ev.by === "human" ? "pill-ok" : "pill-warn"}">by: ${esc(ev.by)}</span>
+              <span class="pill ${ev.by === "human" ? "pill-ok" : "pill-warn"}">${ev.by === "human" ? "사람 결정" : "AI 생성"}</span>
             </div>
             <div class="ledger-meta">
               ${esc(ev.ts)} ${ev.model ? `· ${esc(ev.model)}` : ""} ${typeof ev.cost_usd === "number" ? `· $${ev.cost_usd}` : ""}
@@ -329,7 +329,7 @@
             prompt_hash: ${esc(data.promptHash)}
           </div>
           <button type="button" class="tactile-btn btn-olive" id="human-select-btn">
-            이 후보 채택하기 (사람 창작 결정 by: human 기록)
+            이 후보 채택하기 (사람 창작 결정 기록)
           </button>
         `;
 
@@ -356,7 +356,7 @@
         feedbackEl.innerHTML = `<div class="alert-box">요청 오류: ${esc(err.message)}</div>`;
       } finally {
         submitBtn.disabled = false;
-        submitBtn.textContent = "이미지 1장 생성 & Ledger 기록";
+        submitBtn.textContent = "이미지 1장 생성 & 작업 기록 저장";
       }
     });
   }

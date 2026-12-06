@@ -45,7 +45,7 @@
     ALL: {
       tabLabel: "전체",
       badge: "↗ 운영 중",
-      main: "v2.0",
+      main: "정상 운영",
       sub: "자동 배포 연결됨",
       path: "M0,74 L36,68 L74,71 L112,56 L150,59 L188,42 L226,46 L264,24 L300,18",
       area: "M0,74 L36,68 L74,71 L112,56 L150,59 L188,42 L226,46 L264,24 L300,18 L300,92 L0,92 Z"
@@ -364,7 +364,7 @@
     document.getElementById("drawer-name").textContent = config.author || brandTitle;
     document.getElementById("drawer-post-count").textContent = String(posts.length);
     document.getElementById("drawer-lab-count").textContent = String(liveLabsCount);
-    document.getElementById("footer-text").textContent = `© ${new Date().getFullYear()} ${brandTitle} · GitHub & Cloudflare Pages`;
+    document.getElementById("footer-text").textContent = `© ${new Date().getFullYear()} ${brandTitle} · 깃허브 & 클라우드플레어`;
 
     const footerLinksEl = document.getElementById("footer-links");
     footerLinksEl.innerHTML = (config.links || [])
@@ -939,7 +939,7 @@
           <img src="assets/avatar.jpg" alt="프로필 아바타" style="width:76px; height:76px; border-radius:14px; border:1.5px solid #1c1a16; object-fit:cover;" />
           <div>
             <h1 style="margin:0 0 4px; font-size:1.7rem; letter-spacing:-0.02em;">${escapeHtml(config.title)} 소개</h1>
-            <div style="font-family:var(--font-mono); font-size:0.82rem; color:var(--text-muted);">cf-blog-3tg.pages.dev · GitHub + Cloudflare Pages</div>
+            <div style="font-family:var(--font-mono); font-size:0.82rem; color:var(--text-muted);">cf-blog-3tg.pages.dev · 깃허브 + 클라우드플레어</div>
           </div>
         </div>
         <div class="prose">
