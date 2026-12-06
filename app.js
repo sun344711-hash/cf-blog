@@ -36,30 +36,33 @@
   let chatPage = 0;
 
   const STATUS_META = {
-    live: { label: "LIVE", cls: "live" },
-    beta: { label: "BETA", cls: "beta" },
-    idea: { label: "IDEA", cls: "idea" }
+    live: { label: "운영 중", cls: "live" },
+    beta: { label: "실험 중", cls: "beta" },
+    idea: { label: "아이디어", cls: "idea" }
   };
 
   const CHART_DATA = {
     ALL: {
-      badge: "↗ Live",
+      tabLabel: "전체",
+      badge: "↗ 운영 중",
       main: "v2.0",
-      sub: "CF PAGES · AUTO DEPLOY",
+      sub: "자동 배포 연결됨",
       path: "M0,74 L36,68 L74,71 L112,56 L150,59 L188,42 L226,46 L264,24 L300,18",
       area: "M0,74 L36,68 L74,71 L112,56 L150,59 L188,42 L226,46 L264,24 L300,18 L300,92 L0,92 Z"
     },
     LOG: {
-      badge: `${posts.length} Posts`,
+      tabLabel: "글",
+      badge: `글 ${posts.length}편`,
       main: `${posts.length}편`,
-      sub: "MARKDOWN WRITING LOG",
+      sub: "마크다운 기록 보관함",
       path: "M0,78 L50,70 L100,64 L150,52 L200,48 L250,34 L300,26",
       area: "M0,78 L50,70 L100,64 L150,52 L200,48 L250,34 L300,26 L300,92 L0,92 Z"
     },
     LAB: {
-      badge: `${liveLabsCount} Active`,
+      tabLabel: "실험실",
+      badge: `활성 ${liveLabsCount}개`,
       main: `${liveLabsCount}개`,
-      sub: "STANDALONE WEB LABS",
+      sub: "독립 실행 웹 프로젝트",
       path: "M0,80 L45,76 L95,62 L145,65 L195,40 L245,30 L300,14",
       area: "M0,80 L45,76 L95,62 L145,65 L195,40 L245,30 L300,14 L300,92 L0,92 Z"
     }
@@ -355,13 +358,13 @@
 
   // ---------- Site Chrome ----------
   function initChrome() {
-    const titleUpper = String(config.title || "MY LOG").toUpperCase();
-    document.getElementById("brand-name").textContent = titleUpper;
-    document.getElementById("profile-trigger-name").textContent = config.author || config.title;
-    document.getElementById("drawer-name").textContent = config.author || config.title;
+    const brandTitle = String(config.title || "나의 기록");
+    document.getElementById("brand-name").textContent = brandTitle;
+    document.getElementById("profile-trigger-name").textContent = config.author || brandTitle;
+    document.getElementById("drawer-name").textContent = config.author || brandTitle;
     document.getElementById("drawer-post-count").textContent = String(posts.length);
     document.getElementById("drawer-lab-count").textContent = String(liveLabsCount);
-    document.getElementById("footer-text").textContent = `© ${new Date().getFullYear()} ${titleUpper} · GitHub & Cloudflare Pages`;
+    document.getElementById("footer-text").textContent = `© ${new Date().getFullYear()} ${brandTitle} · GitHub & Cloudflare Pages`;
 
     const footerLinksEl = document.getElementById("footer-links");
     footerLinksEl.innerHTML = (config.links || [])
@@ -414,12 +417,12 @@
     const data = CHART_DATA[mode] || CHART_DATA.ALL;
     return `
       <div class="card-mini-head">
-        <span>Activity</span>
+        <span>활동 현황</span>
         <span class="delta-pill">${escapeHtml(data.badge)}</span>
       </div>
       <div class="activity-metric">
         <div class="activity-main-val">
-          <span class="activity-dot">M</span>
+          <span class="activity-dot">${escapeHtml(config.mark || "나")}</span>
           <span>${escapeHtml(data.main)}</span>
         </div>
         <div class="activity-sub-val">${escapeHtml(data.sub)}</div>
@@ -440,7 +443,7 @@
         ${["ALL", "LOG", "LAB"]
           .map(
             (key) =>
-              `<button type="button" class="range-tab${key === mode ? " active" : ""}" data-chart="${key}">${key}</button>`
+              `<button type="button" class="range-tab${key === mode ? " active" : ""}" data-chart="${key}">${escapeHtml(CHART_DATA[key].tabLabel)}</button>`
           )
           .join("")}
       </div>
@@ -471,7 +474,7 @@
 
     const latestPost = posts[0];
     const totalCount = posts.length + liveLabsCount;
-    const signalLabels = ["ON AIR · LAB", "CF PAGES LIVE", "NO SIGNAL"];
+    const signalLabels = ["실험실 운영 중", "자동 배포 활성", "잠시 휴식 중"];
     let signalIdx = 0;
 
     appEl.innerHTML = `
@@ -507,29 +510,29 @@
 
           <div class="card card-folder">
             <div class="card-mini-head">
-              <span>Lab Assets</span>
+              <span>실험실 모음</span>
               <a href="#/labs" title="실험실 열기">↗</a>
             </div>
             <div class="folder-stage">
               <div class="folder-cards-fan">
                 <a href="#/posts" class="folder-mini-file f1">
                   <span class="folder-mini-icon">📝</span>
-                  <span>Posts</span>
+                  <span>글 목록</span>
                 </a>
                 <a href="labs/theme-studio/index.html" class="folder-mini-file f2">
                   <span class="folder-mini-icon">🎨</span>
-                  <span>Theme</span>
+                  <span>테마</span>
                 </a>
                 <a href="labs/focus-timer/index.html" class="folder-mini-file f3">
                   <span class="folder-mini-icon">⏱️</span>
-                  <span>Timer</span>
+                  <span>타이머</span>
                 </a>
                 <a href="#/about" class="folder-mini-file f4">
-                  <span class="folder-mini-icon">Aa</span>
-                  <span>About</span>
+                  <span class="folder-mini-icon">가</span>
+                  <span>소개</span>
                 </a>
               </div>
-              <div class="folder-front">labs/</div>
+              <div class="folder-front">실험실</div>
             </div>
             <a href="#/labs" class="tactile-btn tactile-btn-olive">실험실 전체 보기</a>
           </div>
@@ -538,7 +541,7 @@
             <img src="assets/hero-banner.jpg" alt="저녁 작업실 일러스트" class="story-bg" />
             <div class="story-scrim" aria-hidden="true"></div>
             <div class="story-content">
-              <span class="story-kicker">BLOG &amp; PLAYGROUND</span>
+              <span class="story-kicker">블로그 &amp; 실험실</span>
               <h2>${escapeHtml(config.headline)}</h2>
               <p>${escapeHtml(config.description)}</p>
             </div>
@@ -553,7 +556,7 @@
                   <img src="assets/editorial-cover.jpg" alt="최신 글 커버 일러스트" class="cover-img" />
                   <div class="cover-scrim" aria-hidden="true"></div>
                   <div class="cover-top">
-                    <span class="cover-tag">LATEST LOG</span>
+                    <span class="cover-tag">최신 글</span>
                   </div>
                   <div class="cover-bottom">
                     <h3>${escapeHtml(latestPost.title)}</h3>
@@ -565,14 +568,14 @@
 
           <a href="#/labs" class="card card-interactive card-capsule">
             <div class="card-mini-head" style="margin-bottom: 2px;">
-              <span>Capsule Lab</span>
+              <span>실험 캡슐</span>
               <span>↗</span>
             </div>
             <div class="capsule-img-wrap">
               <img src="assets/lab-capsule.jpg" alt="실험실 캡슐 일러스트" class="capsule-img" />
             </div>
             <div class="capsule-footer">
-              <span>🧪 × ${liveLabsCount} LIVE</span>
+              <span>🧪 실행 가능 ${liveLabsCount}개</span>
               <span class="capsule-open-pill">열기 ↗</span>
             </div>
           </a>
@@ -581,7 +584,7 @@
 
       <section class="section-block">
         <div class="section-header">
-          <h2 class="section-title">최근 글 · Recent Writing</h2>
+          <h2 class="section-title">최근 글</h2>
           <a href="#/posts" class="section-link">전체 보기 (${posts.length}) →</a>
         </div>
         <div class="editorial-list">
@@ -697,7 +700,7 @@
 
   function renderPostsPage() {
     setActiveNav("posts");
-    document.title = `Writing — ${config.title}`;
+    document.title = `글 목록 — ${config.title}`;
     progressEl.style.width = "0";
 
     const tags = getAllTags();
@@ -705,7 +708,7 @@
     appEl.innerHTML = `
       <div class="page-shell">
         <header class="page-header">
-          <h1>Writing · 글 목록</h1>
+          <h1>글 목록</h1>
           <p>주제에 구애받지 않고 쌓아가는 기록과 메모 (${posts.length}편)</p>
         </header>
 
@@ -784,20 +787,20 @@
 
   function renderLabsPage() {
     setActiveNav("labs");
-    document.title = `Labs — ${config.title}`;
+    document.title = `실험실 — ${config.title}`;
     progressEl.style.width = "0";
 
     const filters = [
       { key: "all", label: "전체" },
-      { key: "live", label: "LIVE" },
-      { key: "beta", label: "BETA" },
-      { key: "idea", label: "IDEA" }
+      { key: "live", label: "운영 중" },
+      { key: "beta", label: "실험 중" },
+      { key: "idea", label: "아이디어" }
     ];
 
     appEl.innerHTML = `
       <div class="page-shell">
         <header class="page-header">
-          <h1>Labs · 실험실</h1>
+          <h1>실험실</h1>
           <p>작은 웹 도구, 디자인 테스트, 인터랙티브 프로젝트를 독립 폴더로 올려두고 자유롭게 시험하는 공간입니다.</p>
         </header>
 
@@ -927,7 +930,7 @@
   // ---------- ABOUT VIEW ----------
   function renderAbout() {
     setActiveNav("about");
-    document.title = `About — ${config.title}`;
+    document.title = `소개 — ${config.title}`;
     progressEl.style.width = "0";
 
     appEl.innerHTML = `
@@ -935,7 +938,7 @@
         <div style="display:flex; align-items:center; gap:18px; margin-bottom:24px; flex-wrap:wrap;">
           <img src="assets/avatar.jpg" alt="프로필 아바타" style="width:76px; height:76px; border-radius:14px; border:1.5px solid #1c1a16; object-fit:cover;" />
           <div>
-            <h1 style="margin:0 0 4px; font-size:1.7rem; letter-spacing:-0.02em;">About ${escapeHtml(config.title)}</h1>
+            <h1 style="margin:0 0 4px; font-size:1.7rem; letter-spacing:-0.02em;">${escapeHtml(config.title)} 소개</h1>
             <div style="font-family:var(--font-mono); font-size:0.82rem; color:var(--text-muted);">cf-blog-3tg.pages.dev · GitHub + Cloudflare Pages</div>
           </div>
         </div>

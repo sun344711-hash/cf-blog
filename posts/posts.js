@@ -2,15 +2,15 @@
 // 1. 블로그 기본 설정 (주제가 정해지면 여기만 바꾸면 바로 반영됩니다)
 // ============================================================
 window.SITE_CONFIG = {
-  title: "My Log",
-  mark: "M",
-  badge: "Blog & Lab · Cloudflare Pages",
+  title: "나의 기록",
+  mark: "나",
+  badge: "블로그 & 실험실 · 자동 배포",
   headline: "생각을 기록하고, 작은 웹 프로젝트를 실험하는 공간",
   description:
     "아직 하나의 주제로 고정하지 않았습니다. 글도 쓰고, 떠오르는 아이디어는 실험실에 독립 프로젝트로 올려 자유롭게 테스트합니다.",
   quickNote:
     "글(posts/posts.js), 실험실(labs/), 디자인(styles.css)이 분리되어 있어 언제든 디자인을 갈아입히거나 새 프로젝트를 추가할 수 있습니다.",
-  author: "My Log",
+  author: "나의 기록",
   aboutMarkdown: `
 안녕하세요! **GitHub**와 **Cloudflare Pages** 기반으로 만든 개인 블로그 & 실험실입니다.
 
