@@ -455,7 +455,7 @@
     return `
       <div class="chat-stack">
         <div class="chat-row">
-          <img src="assets/avatar.jpg" alt="" class="chat-mini-avatar" />
+          <img src="assets/avatar.jpg?v=2" alt="" class="chat-mini-avatar" />
           <div class="chat-bubble">${escapeHtml(msgs[0])}</div>
         </div>
         <div class="chat-bubble indent">${escapeHtml(msgs[1])}</div>
@@ -936,7 +936,7 @@
     appEl.innerHTML = `
       <div class="article-wrap">
         <div style="display:flex; align-items:center; gap:18px; margin-bottom:24px; flex-wrap:wrap;">
-          <img src="assets/avatar.jpg" alt="프로필 아바타" style="width:76px; height:76px; border-radius:14px; border:1.5px solid #1c1a16; object-fit:cover;" />
+          <img src="assets/avatar.jpg?v=2" alt="프로필 아바타" style="width:76px; height:76px; border-radius:14px; border:1.5px solid #1c1a16; object-fit:cover;" />
           <div>
             <h1 style="margin:0 0 4px; font-size:1.7rem; letter-spacing:-0.02em;">${escapeHtml(config.title)} 소개</h1>
             <div style="font-family:var(--font-mono); font-size:0.82rem; color:var(--text-muted);">cf-blog-3tg.pages.dev · 깃허브 + 클라우드플레어</div>
