@@ -43,13 +43,18 @@ export class GeminiImageAdapter {
       });
     }
 
-    const style = this.config?.generation?.default_style || "";
-    const noTextRule = this.config?.generation?.forbid_text_in_image
-      ? "Do not draw any text, speech bubbles, captions, letters, or watermarks inside the image."
-      : "";
-    const fullPrompt = [style ? `Style: ${style}` : "", req.prompt, noTextRule]
-      .filter(Boolean)
-      .join("\n");
+    let fullPrompt;
+    if (req.prebuiltPrompt) {
+      fullPrompt = String(req.prompt || "");
+    } else {
+      const style = this.config?.generation?.default_style || "";
+      const noTextRule = this.config?.generation?.forbid_text_in_image
+        ? "Do not draw any text, speech bubbles, captions, letters, or watermarks inside the image."
+        : "";
+      fullPrompt = [style ? `Style: ${style}` : "", req.prompt, noTextRule]
+        .filter(Boolean)
+        .join("\n");
+    }
 
     parts.push({ text: fullPrompt });
 
