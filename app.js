@@ -98,7 +98,7 @@
 
   function sanitizeUrl(url) {
     const trimmed = String(url || "").trim();
-    if (/^(https?:\/\/|mailto:|#\/|\/|\.?\/?labs\/)/i.test(trimmed)) {
+    if (/^(https?:\/\/|mailto:|#\/|\/|\.?\/?(labs|assets)\/)/i.test(trimmed)) {
       return escapeHtml(trimmed);
     }
     return "#";
@@ -882,6 +882,45 @@
               ${(post.tags || []).map((t) => `<span class="mini-tag">#${escapeHtml(t)}</span>`).join("")}
             </div>
           </header>
+
+          ${
+            Array.isArray(post.panels) && post.panels.length > 0
+              ? `<section class="comic-strip" aria-label="만화 컷">
+                  ${post.panels
+                    .map(
+                      (p, idx) => `
+                        <figure class="comic-panel" style="margin:0;">
+                          ${
+                            p.narration
+                              ? `<div class="comic-narration"><span class="comic-panel-num">#${idx + 1}</span>${escapeHtml(p.narration)}</div>`
+                              : ""
+                          }
+                          <img src="${sanitizeUrl(p.image)}" alt="${escapeHtml(p.alt || `${post.title} ${idx + 1}컷`)}" class="comic-panel-img" loading="lazy" />
+                          ${
+                            p.speech || p.thought
+                              ? `<figcaption class="comic-bubbles">
+                                  ${
+                                    p.speech
+                                      ? `<div class="comic-bubble comic-bubble-speech">${
+                                          p.speaker ? `<span class="comic-bubble-speaker">${escapeHtml(p.speaker)}</span>` : ""
+                                        }${escapeHtml(p.speech)}</div>`
+                                      : ""
+                                  }
+                                  ${
+                                    p.thought
+                                      ? `<div class="comic-bubble comic-bubble-thought">${escapeHtml(p.thought)}</div>`
+                                      : ""
+                                  }
+                                </figcaption>`
+                              : ""
+                          }
+                        </figure>
+                      `
+                    )
+                    .join("")}
+                </section>`
+              : ""
+          }
 
           <div class="prose" id="article-body">
             ${renderMarkdown(post.content)}
