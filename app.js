@@ -537,7 +537,7 @@
             <a href="#/labs" class="tactile-btn tactile-btn-olive">실험실 전체 보기</a>
           </div>
 
-          <a href="#/posts" class="card card-interactive card-story-banner">
+          <a href="#/post/prologue-officially-senior" class="card card-interactive card-story-banner">
             <img src="assets/hero-banner.jpg" alt="저녁 작업실 일러스트" class="story-bg" />
             <div class="story-scrim" aria-hidden="true"></div>
             <div class="story-content">
